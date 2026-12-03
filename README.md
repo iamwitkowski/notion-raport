@@ -1,104 +1,104 @@
 # notion-raport
 
-Skill dla Claude Code i innych narzędzi obsługujących format Agent Skills. Tworzy lub aktualizuje w Notion uporządkowaną dokumentację projektu: raport wdrożenia, notatki, audyty, specyfikacje oraz bazę zadań z widokiem Kanban.
+A skill for Claude Code and other tools that support the Agent Skills format. It creates or updates structured project documentation in Notion: deployment reports, project notes, audits, specifications, and a task database with a Kanban view.
 
-## Co robi
+## Features
 
-- analizuje repozytorium bez zgadywania stanu projektu;
-- zbiera informacje o stacku, środowiskach, repozytorium i postępie prac;
-- tworzy lub aktualizuje stronę projektu w Notion;
-- tworzy podstronę raportu wdrożenia;
-- przenosi wskazane specyfikacje i audyty;
-- prowadzi zadania w bazie danych Notion, a nie w luźnych podstronach;
-- organizuje widoki Kanban i tabelę, jeśli integracja Notion udostępnia odpowiednie operacje;
-- unika kopiowania haseł, tokenów i sekretów do Notion.
+- Inspects a project repository without guessing its status.
+- Collects information about the technology stack, environments, repository, and project progress.
+- Creates or updates a Notion project page.
+- Creates a deployment report subpage.
+- Migrates selected specifications and audits.
+- Tracks tasks in a Notion database rather than scattered subpages.
+- Organizes Kanban and table views when the connected Notion integration supports the required operations.
+- Avoids copying passwords, tokens, and secrets into Notion.
 
-## Wymagania
+## Requirements
 
-1. **Claude Code** lub inne środowisko obsługujące skills w formacie `SKILL.md`.
-2. **Dostęp do repozytorium projektu** — lokalnego lub w środowisku, w którym działa agent.
-3. **Integracja Notion** skonfigurowana w środowisku agenta, np. przez Notion MCP.
-4. Integracja musi udostępniać operacje potrzebne do wyszukiwania i edycji stron Notion. Tworzenie baz danych, widoków i zmiana kolejności bloków zależą od możliwości konkretnej integracji.
+1. **Claude Code** or another agent environment that supports skills using `SKILL.md`.
+2. **Access to the project repository**, either locally or in the environment where the agent runs.
+3. **A Notion integration** configured in the agent environment, for example through Notion MCP.
+4. The integration must expose the Notion operations needed to search and edit pages. Database creation, view creation, and block reordering depend on the capabilities of the specific integration.
 
-> Sam skill nie łączy się z Notion i nie zapewnia dostępu do workspace. Opisuje agentowi sposób pracy z narzędziami, które musisz skonfigurować osobno.
+> This skill does not connect to Notion by itself and does not provide workspace access. It instructs the agent how to use the tools you configure separately.
 
-## Instalacja w Claude Code
+## Installation in Claude Code
 
-### Instalacja globalna
+### Install globally
 
 ```bash
 git clone https://github.com/<OWNER>/notion-raport.git ~/.claude/skills/notion-raport
 ```
 
-Zamień `<OWNER>` na nazwę właściciela repozytorium GitHub.
+Replace `<OWNER>` with the GitHub account or organization that owns the repository.
 
-Skill będzie dostępny we wszystkich projektach użytkownika jako:
+The skill will be available across the user's projects as:
 
 ```text
 /notion-raport
 ```
 
-### Instalacja tylko w jednym projekcie
+### Install in a single project
 
-W katalogu repozytorium projektu:
+From the root of the project repository:
 
 ```bash
 mkdir -p .claude/skills
 git clone https://github.com/<OWNER>/notion-raport.git .claude/skills/notion-raport
 ```
 
-Skill będzie dostępny w tym projekcie. Katalog `.claude/skills/` możesz dodać do repozytorium projektu, jeśli chcesz współdzielić go z zespołem.
+The skill will be available in that project. You can commit `.claude/skills/` to the project repository if you want to share it with your team.
 
-### Aktualizacja
+### Update
 
-Dla instalacji globalnej:
+For a global installation:
 
 ```bash
 git -C ~/.claude/skills/notion-raport pull
 ```
 
-Dla instalacji projektowej:
+For a project-level installation:
 
 ```bash
 git -C .claude/skills/notion-raport pull
 ```
 
-## Użycie
+## Usage
 
-Przykłady:
+Examples:
 
 ```text
 /notion-raport LBS
 /notion-raport Awaystands
-/notion-raport WPKeep bez haseł, uwzględnij audyt SEO
-/notion-raport Sklep XYZ uwzględnij migrację produktów i status integracji ERP
+/notion-raport WPKeep without passwords, include the SEO audit
+/notion-raport Store XYZ include the product migration and ERP integration status
 ```
 
-Jeśli nie podasz strony nadrzędnej, skill domyślnie szuka w Notion strony `Projekty`. Możesz wskazać inną stronę nadrzędną w poleceniu, np.:
+If no parent page is specified, the skill searches Notion for a page named `Projekty` by default. You can specify a different parent page in the command:
 
 ```text
-/notion-raport LBS umieść pod stroną Klienci
+/notion-raport LBS place it under the Clients page
 ```
 
-Jeśli istnieje kilka pasujących stron, agent powinien poprosić o wybór zamiast zgadywać.
+If multiple matching pages exist, the agent should ask you to choose rather than guessing.
 
-## Konfiguracja Notion
+## Notion setup
 
-Skonfiguruj integrację Notion zgodnie z dokumentacją używanego klienta MCP/środowiska agenta. Nadaj jej tylko uprawnienia potrzebne do pracy z docelowymi stronami i bazami.
+Configure the Notion integration according to the documentation for your MCP client or agent environment. Grant it only the permissions needed to work with the target pages and databases.
 
-Skill nie zakłada konkretnego zestawu nazw narzędzi Notion. Agent powinien sprawdzić narzędzia dostępne w bieżącej sesji i dopasować ich możliwości do operacji opisanych w `SKILL.md`.
+The skill does not assume a fixed set of Notion tool names. The agent should inspect the tools available in the current session and map their capabilities to the operations described in `SKILL.md`.
 
-Jeśli integracja nie obsługuje np. tworzenia widoków board albo zmiany kolejności bloków, agent ma to zgłosić. Nie powinien udawać, że wykonał operację ani zastępować bazy zadań listą stron.
+If the integration cannot create board views or reorder blocks, the agent must report that limitation. It must not pretend the operation succeeded or replace the task database with a list of pages.
 
-## Bezpieczeństwo
+## Security
 
-- Nie umieszczaj haseł, tokenów, kluczy API ani innych sekretów w Notion.
-- Nie kopiuj zawartości plików `.env` do raportu.
-- W raporcie można wskazać nazwy zmiennych środowiskowych i lokalizację konfiguracji, bez ich wartości.
-- Nie udostępniaj danych osobowych klientów ani dumpów baz danych.
-- Przed użyciem sprawdź uprawnienia integracji Notion.
+- Do not put passwords, tokens, API keys, or other secrets in Notion.
+- Do not copy `.env` file contents into reports.
+- Reports may identify environment variable names and where configuration is stored, but must not include secret values.
+- Do not expose customer personal data or database dumps.
+- Check the Notion integration's permissions before use.
 
-## Struktura repozytorium
+## Repository structure
 
 ```text
 notion-raport/
@@ -108,6 +108,6 @@ notion-raport/
 └── .gitignore
 ```
 
-## Licencja
+## License
 
-MIT. Szczegóły w pliku `LICENSE`.
+MIT. See `LICENSE` for details.
